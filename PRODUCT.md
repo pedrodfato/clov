@@ -68,7 +68,7 @@ aspiração:
 1. Diagnóstico antes de proposta: identificar o que trava o negócio hoje.
 2. Escopo fechado: prazo, preço e entregas definidos antes da primeira linha de código.
 3. Entrega navegável toda semana, com ajuste de rota durante o projeto.
-4. Encerramento com documentação, acessos e 60 dias de suporte após a entrega.
+4. Encerramento com documentação, acessos e 30 dias de suporte após a entrega.
 
 ## Capabilities and Constraints
 

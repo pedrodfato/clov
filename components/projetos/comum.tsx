@@ -12,6 +12,7 @@ export const PROJETOS: Projeto[] = [
   { nome: "Dazze Móveis", href: "https://dazzemoveis.com.br/", dominio: "dazzemoveis.com.br", img: "/projects/dazze.jpg" },
   { nome: "Borba Services", href: "https://borbaservicesllc.com/", dominio: "borbaservicesllc.com", img: "/projects/borba.jpg" },
   { nome: "MedTracker", href: "https://med.clov.com.br/", dominio: "med.clov.com.br", img: "/projects/medtracker.jpg" },
+  { nome: "Sky Shield Roofing", href: "https://skyshieldroofingwa.com/", dominio: "skyshieldroofingwa.com", img: "/projects/skyshield.jpg" },
   { nome: "Marina Alves", img: "/projects/marina-alves.jpg" },
   { nome: "Rafael Andrade", img: "/projects/rafael-andrade.jpg" },
 ];

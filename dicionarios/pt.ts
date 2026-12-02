@@ -147,6 +147,7 @@ const pt = {
       "IH Roma": "Escola de idiomas",
       "Dazze Móveis": "E-commerce de móveis",
       "Borba Services": "Telhados, calhas e pisos",
+      "Sky Shield Roofing": "Telhados e calhas em Kirkland, EUA",
       MedTracker: "App de lembretes de remédios",
       "Marina Alves": "Estúdio de yoga e pilates",
       "Rafael Andrade": "Escritório de advocacia",

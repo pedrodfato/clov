@@ -18,7 +18,7 @@ type Props = { t: Dicionario["paginaProjetos"]; p: Dicionario["projetos"] };
 
 // A parede, em unidades dela: px antes da escala da câmera.
 const W = 3400;
-const H = 2200;
+const H = 2800;
 
 // Onde cada tela está pregada (canto de cima à esquerda e largura), na ordem
 // de PROJETOS. A última é a vaga do próximo projeto. A altura sai da largura
@@ -29,6 +29,7 @@ const LUGARES = [
   { x: 2440, y: 260, w: 760 },
   { x: 2480, y: 940, w: 700 },
   { x: 160, y: 900, w: 620 },
+  { x: 1350, y: 2140, w: 700 },
   { x: 520, y: 1520, w: 600 },
   { x: 2300, y: 1580, w: 580 },
   { x: 1400, y: 1560, w: 600 },
@@ -526,7 +527,7 @@ export default function Parede({ t, p }: Props) {
             </StartChallengeButton>
           </div>
 
-          <div data-hud role="group" aria-label={t.mapa} className="pointer-events-auto relative h-[114px] w-[176px] justify-self-end overflow-hidden rounded-xl border border-white/10 bg-black/60">
+          <div data-hud role="group" aria-label={t.mapa} style={{ aspectRatio: `${W} / ${H}` }} className="pointer-events-auto relative w-[176px] justify-self-end overflow-hidden rounded-xl border border-white/10 bg-black/60">
             {LUGARES.map((l, i) => {
               const proj = PROJETOS[i];
               return (

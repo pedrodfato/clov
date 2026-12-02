@@ -145,6 +145,7 @@ const en: Dicionario = {
       "IH Roma": "Language school",
       "Dazze Móveis": "Furniture e-commerce",
       "Borba Services": "Roofing, gutters and flooring",
+      "Sky Shield Roofing": "Roofing and gutters in Kirkland, WA",
       MedTracker: "Medication reminder app",
       "Marina Alves": "Yoga and pilates studio",
       "Rafael Andrade": "Law firm",
