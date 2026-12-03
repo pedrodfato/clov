@@ -1,0 +1,2 @@
+# A assinatura é carregada com integrity: um byte trocado (CRLF) quebra nos sites dos clientes.
+public/assinatura/*.js -text
