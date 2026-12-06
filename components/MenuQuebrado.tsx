@@ -209,14 +209,15 @@ export default function MenuQuebrado({ links, rotulos, whatsapp, navRef, origemR
         const tecla = (e: KeyboardEvent) => e.key === "Escape" && fecharRef.current("remontar")
         // Na janela e em captura: o SmoothScroll intercepta cliques em âncoras
         // no document com stopPropagation, e o onClick do React nunca chegaria.
-        const abriu = performance.now()
+        // Toques que ficaram na fila enquanto o celular montava os cacos chegam
+        // depois do menu montado e cairiam no X, que fica onde estava o botão:
+        // o menu abria e fechava. Só vale toque depois do primeiro quadro pintado.
+        let pronto = false
+        const quadro = requestAnimationFrame(() => requestAnimationFrame(() => (pronto = true)))
         const clique = (e: MouseEvent) => {
             const alvo = e.target as Element | null
             if (!overlayRef.current?.contains(alvo)) return
-            // Nos 3s iniciais o menu ainda está abrindo (num celular lento, a tela
-            // trava antes). O toque repetido de quem achou que não abriu cairia
-            // no X, que fica onde estava o botão, ou num link.
-            if (performance.now() - abriu < 3000) {
+            if (!pronto) {
                 e.preventDefault()
                 e.stopPropagation()
                 return
@@ -231,6 +232,7 @@ export default function MenuQuebrado({ links, rotulos, whatsapp, navRef, origemR
         window.addEventListener("orientationchange", mudou)
         mq.addEventListener("change", mudou)
         return () => {
+            cancelAnimationFrame(quadro)
             window.removeEventListener("keydown", tecla)
             window.removeEventListener("click", clique, true)
             window.removeEventListener("orientationchange", mudou)

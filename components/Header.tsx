@@ -29,12 +29,22 @@ export default function Header({ t, idioma, whatsapp }: Props) {
     const [ativo, setAtivo] = useState("#")
     const lastScrollY = useRef(0)
     const [menu, setMenu] = useState(false)
+    const [abrindo, setAbrindo] = useState(false)
     const navRef = useRef<HTMLElement>(null)
     const botaoRef = useRef<HTMLButtonElement>(null)
     const fecharMenu = useCallback(() => {
         setMenu(false)
+        setAbrindo(false)
         botaoRef.current?.focus()
     }, [])
+    // O toque responde na hora: o botão afunda e acende, e o menu (que trava a
+    // thread montando os cacos) só monta depois desse quadro pintado. Sem isso,
+    // no celular lento nada mudava na tela e a pessoa tocava de novo.
+    const abrirMenu = () => {
+        if (abrindo) return
+        setAbrindo(true)
+        requestAnimationFrame(() => setTimeout(() => setMenu(true)))
+    }
 
     useEffect(() => {
         lastScrollY.current = window.scrollY
@@ -160,11 +170,15 @@ export default function Header({ t, idioma, whatsapp }: Props) {
                     <button
                         ref={botaoRef}
                         type="button"
-                        onClick={() => setMenu(true)}
+                        onClick={abrirMenu}
                         aria-label={t.abrirMenu}
                         aria-expanded={menu}
                         data-entra
-                        className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl lg:hidden"
+                        className={`flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border backdrop-blur-xl transition-[scale,background-color,border-color,box-shadow] duration-150 active:scale-90 lg:hidden ${
+                            abrindo
+                                ? "scale-90 border-brand/60 bg-brand/15 shadow-[0_0_16px_rgba(0,232,122,0.45)]"
+                                : "border-white/10 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                        }`}
                     >
                         <span className="h-px w-4 bg-white" />
                         <span className="h-px w-4 bg-white" />
