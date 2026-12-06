@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { semIntro } from "./IntroReveal";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -22,6 +23,36 @@ export const ENTRADA = {
   ease: "power3.out",
   clearProps: "filter",
 } satisfies gsap.TweenVars;
+
+/**
+ * Roda `monta` quando `el` chega a meia tela de distância, ou num momento livre
+ * depois da intro e da entrada do hero (~4s), para os saltos de âncora acharem
+ * tudo pronto. Montar as entradas de fora da tela no carregamento (mesmo em
+ * idle com prazo) caía bem no fim da intro e travava a entrada do hero no
+ * celular. Devolve o cancelamento.
+ */
+export function quandoPerto(el: Element, monta: () => void) {
+  let feito = false;
+  let ocioso = 0;
+  const io = new IntersectionObserver((e) => e[0].isIntersecting && uma(), { rootMargin: "50% 0px" });
+  io.observe(el);
+  const espera =
+    "requestIdleCallback" in window
+      ? window.setTimeout(() => (ocioso = requestIdleCallback(uma)), semIntro() ? 0 : 4000)
+      : 0;
+  const cancela = () => {
+    feito = true;
+    io.disconnect();
+    clearTimeout(espera);
+    if (ocioso) cancelIdleCallback(ocioso);
+  };
+  function uma() {
+    if (feito) return;
+    cancela();
+    monta();
+  }
+  return cancela;
+}
 
 type Props = {
   children: React.ReactNode;
@@ -66,11 +97,10 @@ export default function Reveal({
     // ficava invisível. A flag descarta o efeito antigo antes dele criar nada.
     // As fontes mudam a quebra de linha: dividir antes delas carregarem
     // deixa as palavras nas posições erradas.
-    // O que nasce fora da tela espera o navegador ficar livre, um bloco por
-    // vez: montar todas as entradas juntas no carregamento travava a thread
-    // do celular por centenas de ms. O que já está à vista (o hero) monta na
-    // hora, senão o delay da intro passaria a contar do momento errado.
-    let ocioso = 0;
+    // O que nasce fora da tela monta perto de aparecer (quandoPerto). O que
+    // já está à vista (o hero) monta na hora, senão o delay da intro passaria
+    // a contar do momento errado.
+    let cancelaPerto = () => {};
     const monta = () => {
       if (cancelled) return;
       ctx = gsap.context(() => {
@@ -95,13 +125,13 @@ export default function Reveal({
     };
     document.fonts.ready.then(() => {
       if (cancelled) return;
-      if (el.getBoundingClientRect().top < window.innerHeight || !("requestIdleCallback" in window)) monta();
-      else ocioso = requestIdleCallback(monta, { timeout: 1500 });
+      if (el.getBoundingClientRect().top < window.innerHeight) monta();
+      else cancelaPerto = quandoPerto(el, monta);
     });
 
     return () => {
       cancelled = true;
-      if (ocioso) cancelIdleCallback(ocioso);
+      cancelaPerto();
       ctx?.revert();
       st?.revert();
     };

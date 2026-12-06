@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import useTelaGrande from "../useTelaGrande";
-import { ENTRADA } from "../Reveal";
+import { ENTRADA, quandoPerto } from "../Reveal";
 import { FaixaWip, PROJETOS } from "../projetos/comum";
 import type { Dicionario } from "@/dicionarios/pt";
 
@@ -92,14 +92,20 @@ export default function Projetos({ t, todos }: { t: Dicionario["projetos"]; todo
   useEffect(() => {
     const secao = secaoRef.current;
     if (!secao || reduzido) return;
-    const ctx = gsap.context(() => {
-      gsap.from("[data-entra]", {
-        ...ENTRADA,
-        stagger: 0.07,
-        scrollTrigger: { trigger: secao, start: "top 70%" },
-      });
-    }, secao);
-    return () => ctx.revert();
+    let ctx: gsap.Context | undefined;
+    const cancela = quandoPerto(secao, () => {
+      ctx = gsap.context(() => {
+        gsap.from("[data-entra]", {
+          ...ENTRADA,
+          stagger: 0.07,
+          scrollTrigger: { trigger: secao, start: "top 70%" },
+        });
+      }, secao);
+    });
+    return () => {
+      cancela();
+      ctx?.revert();
+    };
   }, [animado, reduzido]);
 
   // Miniatura: leva o scroll até o ponto do pin em que aquele card fica no centro.

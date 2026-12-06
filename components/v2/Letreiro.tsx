@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { quandoPerto } from "../Reveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,7 +28,8 @@ export default function Letreiro({ partes }: { partes: string[] }) {
     if (!secao) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const ctx = gsap.context(() => {
+    let ctx: gsap.Context | undefined;
+    const monta = () => (ctx = gsap.context(() => {
       // No celular a frase não corre: as partes, empilhadas, acendem uma por
       // vez conforme a seção sobe.
       if (!window.matchMedia("(min-width: 768px)").matches) {
@@ -89,8 +91,14 @@ export default function Letreiro({ partes }: { partes: string[] }) {
         },
       });
       desenha();
-    }, secao);
-    return () => ctx.revert();
+    }, secao));
+    // Desktop monta já: o pin muda a posição de tudo que vem abaixo. No
+    // celular é só a entrada, que espera a seção chegar perto (quandoPerto).
+    const cancela = window.matchMedia("(min-width: 768px)").matches ? (monta(), () => {}) : quandoPerto(secao, monta);
+    return () => {
+      cancela();
+      ctx?.revert();
+    };
   }, []);
 
   return (

@@ -2,10 +2,10 @@
 // Endereço oficial: clov.com.br redireciona para o www.
 export const SITE = "https://www.clov.com.br";
 export const EMAIL = "contato@clov.com.br";
-export const TELEFONE = "+55 14 99184-7482";
+export const TELEFONE = "+55 14 99147-0684";
 
 // A mensagem pronta de cada idioma fica nos dicionários.
-export const whatsapp = (mensagem: string) => `https://wa.me/5514991847482?text=${encodeURIComponent(mensagem)}`;
+export const whatsapp = (mensagem: string) => `https://wa.me/5514991470684?text=${encodeURIComponent(mensagem)}`;
 
 // Geometria oficial do Simple Icons (simpleicons.org), copiada em vez de
 // instalada: o lucide-react do projeto não traz mais ícones de marca, e o
