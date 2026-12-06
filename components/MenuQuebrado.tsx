@@ -39,6 +39,9 @@ export default function MenuQuebrado({ links, rotulos, whatsapp, navRef, origemR
         const W = window.innerWidth
         const H = window.innerHeight
         const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        // Celular fraco (o Chrome do Android informa a memória): cada caco é uma
+        // cópia inteira da tela, então ele ganha metade dos cacos e eles não boiam.
+        const fraco = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4 || navigator.hardwareConcurrency <= 4
 
         const ctx = gsap.context(() => {
             const tl = gsap.timeline()
@@ -53,7 +56,7 @@ export default function MenuQuebrado({ links, rotulos, whatsapp, navRef, origemR
 
             const r = origemRef.current?.getBoundingClientRect()
             const P: Ponto = r ? [r.left + r.width / 2, r.top + r.height / 2] : [W - 40, 40]
-            const { cacos, aneis } = trincar(W, H, P)
+            const { cacos, aneis } = trincar(W, H, P, fraco)
             const foto = fotografar(navRef.current, W, H)
 
             // Mais perto do impacto, solta primeiro.
@@ -152,6 +155,7 @@ export default function MenuQuebrado({ links, rotulos, whatsapp, navRef, origemR
                 .fromTo(itens, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: "power3.out", force3D: true }, "solta+=0.3")
                 // Depois de assentar, os cacos ficam boiando.
                 .add(() => {
+                    if (fraco) return
                     pecas.forEach((p) =>
                         gsap.to(p, {
                             y: `+=${gsap.utils.random(6, 14)}`,
@@ -205,9 +209,19 @@ export default function MenuQuebrado({ links, rotulos, whatsapp, navRef, origemR
         const tecla = (e: KeyboardEvent) => e.key === "Escape" && fecharRef.current("remontar")
         // Na janela e em captura: o SmoothScroll intercepta cliques em âncoras
         // no document com stopPropagation, e o onClick do React nunca chegaria.
+        const abriu = performance.now()
         const clique = (e: MouseEvent) => {
             const alvo = e.target as Element | null
-            if (alvo?.closest?.("[data-sai]") && overlayRef.current?.contains(alvo)) fecharRef.current("dispersar")
+            if (!overlayRef.current?.contains(alvo)) return
+            // Nos 3s iniciais o menu ainda está abrindo (num celular lento, a tela
+            // trava antes). O toque repetido de quem achou que não abriu cairia
+            // no X, que fica onde estava o botão, ou num link.
+            if (performance.now() - abriu < 3000) {
+                e.preventDefault()
+                e.stopPropagation()
+                return
+            }
+            if (alvo?.closest?.("[data-sai]")) fecharRef.current("dispersar")
         }
         window.addEventListener("click", clique, true)
         // Girar o aparelho ou passar para desktop invalida o print: fecha sem animação.
@@ -279,12 +293,12 @@ const centro = (poly: Ponto[]): Ponto => [
 
 // Rachadura radial a partir do ponto de impacto: raios saindo dele, cortados
 // por anéis tortos. Cada célula entre dois raios e dois anéis é um caco.
-function trincar(W: number, H: number, P: Ponto) {
+function trincar(W: number, H: number, P: Ponto, fraco: boolean) {
     const R = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map((c) => dist(P, c as Ponto)))
-    const N = 8
+    const N = fraco ? 6 : 8
     // O último anel passa bem de fora da tela: a corda entre dois pontos dele
     // ainda tem de cobrir os cantos.
-    const raios = [0, 0.13 * R, 0.42 * R, 1.3 * R]
+    const raios = fraco ? [0, 0.42 * R, 1.3 * R] : [0, 0.13 * R, 0.42 * R, 1.3 * R]
     const giro = Math.random() * Math.PI * 2
     const angulos = Array.from({ length: N }, (_, j) => giro + ((j + gsap.utils.random(-0.25, 0.25)) * 2 * Math.PI) / N)
     const aneis: Ponto[][] = raios.map((raio, i) =>
