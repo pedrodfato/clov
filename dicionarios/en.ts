@@ -68,7 +68,13 @@ const en: Dicionario = {
     texto:
       "The first conversation is a free assessment that usually takes about 30 minutes. We look at where you are today and work out with you the best way to solve the problem.",
     cta: "Book an assessment",
-    palavras: ["Analysis", "Development", "Deploy"],
+    rotulo: "Assessment",
+    meta: "30 min · free",
+    etapas: [
+      { titulo: "Analysis", texto: "A read on what's holding operations back today" },
+      { titulo: "Development", texto: "What we'd build first, and why" },
+      { titulo: "Deploy", texto: "A proposal only once the goal is clear" },
+    ],
   },
 
   comoFunciona: {

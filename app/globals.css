@@ -178,6 +178,15 @@ body {
     radial-gradient(1px 1px at 50% 12%, rgba(255, 255, 255, 0.5), transparent);
 }
 
+@keyframes diag-encher {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes twinkle {
   0%,
   100% {

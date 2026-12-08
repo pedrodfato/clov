@@ -68,7 +68,13 @@ const pt = {
     texto:
       "A primeira conversa é um diagnóstico de 30 minutos em média, sem custo. Analisamos o seu cenário e, junto com você, encontramos o melhor caminho para resolver o problema.",
     cta: "Agendar diagnóstico",
-    palavras: ["Análise", "Desenvolvimento", "Deploy"],
+    rotulo: "Diagnóstico",
+    meta: "30 min · sem custo",
+    etapas: [
+      { titulo: "Análise", texto: "Uma leitura do que está travando a operação hoje" },
+      { titulo: "Desenvolvimento", texto: "O que construiríamos primeiro, e por quê" },
+      { titulo: "Deploy", texto: "Proposta só quando o objetivo estiver claro" },
+    ],
   },
 
   comoFunciona: {

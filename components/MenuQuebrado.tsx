@@ -382,7 +382,7 @@ function fotografar(nav: HTMLElement | null, W: number, H: number) {
 
 // Troca todo 3D da cópia pela sua projeção 2D naquele instante (vista sem
 // perspectiva). O Chrome põe cada elemento com transform 3D numa camada própria
-// da GPU: os cubos de palavras do Diagnóstico são 36 delas, vezes ~15 cacos, e
+// da GPU: os cubos de palavras que o Diagnóstico já teve eram 36 delas, vezes ~15 cacos, e
 // o celular deixava os cacos pretos sem conseguir desenhá-las a tempo.
 // Dentro de um preserve-3d a transformação se acumula pelos ancestrais, então
 // o contêiner fica sem transform e cada filho recebe o acumulado projetado.
