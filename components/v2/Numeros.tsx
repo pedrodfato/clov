@@ -50,6 +50,7 @@ function useContador(alvo: number, ref: React.RefObject<HTMLSpanElement | null>,
     };
 
     // Só começa quando a seção chega na tela, senão a contagem passa despercebida.
+    // Até lá o HTML mostra o valor final, que é o que fica sem JS e para buscadores.
     const io = new IntersectionObserver(
       ([entrada]) => {
         if (!entrada.isIntersecting) return;
@@ -98,21 +99,21 @@ export default function Numeros({ t, locale }: { t: Dicionario["numeros"]; local
           <Reveal targets="[data-stat]" stagger={0.18} className="grid w-full grid-cols-1 gap-12 md:grid-cols-3 md:gap-10">
             <div data-stat>
               <p className={numero}>
-                +<span ref={anosRef}>0</span>
+                +<span ref={anosRef}>{ANOS.toLocaleString(locale)}</span>
               </p>
               <p className={legenda}>{t.legendas[0]}</p>
             </div>
 
             <div data-stat>
               <p className={numero}>
-                +<span ref={projetosRef}>0</span>
+                +<span ref={projetosRef}>{PROJETOS.toLocaleString(locale)}</span>
               </p>
               <p className={legenda}>{t.legendas[1]}</p>
             </div>
 
             <div data-stat>
               <p className={numero}>
-                <span ref={linhasRef}>0</span>
+                <span ref={linhasRef}>{LINHAS_BASE.toLocaleString(locale)}</span>
               </p>
               <p className={legenda}>{t.legendas[2]}</p>
             </div>
